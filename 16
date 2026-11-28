@@ -1,0 +1,101 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Employee
+{
+    int empId;
+    char empName[50];
+    float empSalary;
+};
+
+int main()
+{
+    FILE *fp;
+    struct Employee emp;
+    int choice;
+
+    fp = fopen("employee.dat", "rb+");
+
+    if (fp == NULL)
+        fp = fopen("employee.dat", "wb+");
+
+    if (fp == NULL)
+    {
+        printf("File error");
+        return 1;
+    }
+
+    do
+    {
+        printf("\n1.Add Employee");
+        printf("\n2.Display Employee");
+        printf("\n3.Update Employee");
+        printf("\n4.Exit\n");
+
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter Employee ID: ");
+                scanf("%d", &emp.empId);
+
+                printf("Enter Name: ");
+                scanf("%49s", emp.empName);
+
+                printf("Enter Salary: ");
+                scanf("%f", &emp.empSalary);
+
+                fseek(fp, (emp.empId - 1) * sizeof(emp), SEEK_SET);
+                fwrite(&emp, sizeof(emp), 1, fp);
+
+                printf("Employee added\n");
+                break;
+
+            case 2:
+                printf("Enter Employee ID: ");
+                scanf("%d", &emp.empId);
+
+                fseek(fp, (emp.empId - 1) * sizeof(emp), SEEK_SET);
+
+                if (fread(&emp, sizeof(emp), 1, fp) == 1)
+                {
+                    printf("ID: %d\n", emp.empId);
+                    printf("Name: %s\n", emp.empName);
+                    printf("Salary: %.2f\n", emp.empSalary);
+                }
+                else
+                    printf("Employee not found\n");
+
+                break;
+
+            case 3:
+                printf("Enter Employee ID: ");
+                scanf("%d", &emp.empId);
+
+                fseek(fp, (emp.empId - 1) * sizeof(emp), SEEK_SET);
+
+                if (fread(&emp, sizeof(emp), 1, fp) == 1)
+                {
+                    printf("Enter New Name: ");
+                    scanf("%49s", emp.empName);
+
+                    printf("Enter New Salary: ");
+                    scanf("%f", &emp.empSalary);
+
+                    fseek(fp, (emp.empId - 1) * sizeof(emp), SEEK_SET);
+                    fwrite(&emp, sizeof(emp), 1, fp);
+
+                    printf("Employee updated\n");
+                }
+                else
+                    printf("Employee not found\n");
+
+                break;
+        }
+
+    } while (choice != 4);
+
+    fclose(fp);
+    return 0;
+}
