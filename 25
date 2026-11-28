@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <dirent.h>
+
+int main()
+{
+    int fd;
+    char buffer[100];
+
+    struct stat fileStat;
+    DIR *dir;
+    struct dirent *entry;
+
+    fd = open("sample.txt", O_CREAT | O_RDWR, 0644);
+
+    if (fd == -1)
+    {
+        perror("open");
+        return 1;
+    }
+
+    write(fd, "Operating System", 16);
+
+    lseek(fd, 0, SEEK_SET);
+
+    int n = read(fd, buffer, sizeof(buffer) - 1);
+
+    if (n >= 0)
+    {
+        buffer[n] = '\0';
+        printf("File content: %s\n", buffer);
+    }
+
+    int flags = fcntl(fd, F_GETFL);
+    printf("File flags: %d\n", flags);
+
+    if (stat("sample.txt", &fileStat) == 0)
+    {
+        printf("File size: %ld bytes\n",
+               (long)fileStat.st_size);
+    }
+
+    close(fd);
+
+    dir = opendir(".");
+
+    if (dir != NULL)
+    {
+        printf("\nDirectory files:\n");
+
+        while ((entry = readdir(dir)) != NULL)
+            printf("%s\n", entry->d_name);
+
+        closedir(dir);
+    }
+
+    return 0;
+}
